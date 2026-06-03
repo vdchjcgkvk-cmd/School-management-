@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Management System</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@google/generative-ai@0.21.0/dist/index.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #6366f1;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #f1f5f9;
+            --text2: #94a3b8;
+        }
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #334155 #1e293b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: #0b1120;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 50;
+            overflow-y: auto;
+            border-right: 1px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s;
+        }
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 20px 24px;
+            min-height: 100vh;
+        }
+        .nav-item {
+            padding: 11px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 2px 8px 2px 0;
+        }
+        .nav-item:hover {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        .nav-item.active {
+            background: #1e293b;
+            color: #fff;
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #334155;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-accent:hover {
+            background: #5558e6;
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #1ea34e;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #000;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+        }
+        .btn-outline:hover {
+            background: #1e293b;
+            border-color: #6366f1;
+        }
+        input,
+        select,
+        textarea {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+            transition: border 0.2s;
+            box-sizing: border-box;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        label {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 500;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: #0f172a;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+        tr:hover td {
+            background: rgba(99, 102, 241, 0.03);
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        .badge-info {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #334155;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 200;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @media print {
+            .sidebar,
+            .no-print,
+            .toast,
+            .modal-overlay,
+            .btn,
+            nav,
+            input,
+            select,
+            button {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .card {
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+                background: #fff !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .mobile-menu-btn {
+                display: block !important;
+            }
+        }
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 60;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn no-print" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div style="padding:20px 16px;border-bottom:1px solid #1e293b;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#fff;">🏫 SchoolMS</div>
+            <div style="font-size:11px;color:#64748b;" id="sidebarSchoolName">Management System</div>
+        </div>
+        <nav style="flex:1;padding:8px 0;">
+            <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">📊 Dashboard</div>
+            <div class="nav-item" data-page="admissions" onclick="navigateTo('admissions')">🎓 Admissions</div>
+            <div class="nav-item" data-page="fees" onclick="navigateTo('fees')">💰 Fee Management</div>
+            <div class="nav-item" data-page="attendance" onclick="navigateTo('attendance')">📋 Attendance</div>
+            <div class="nav-item" data-page="results" onclick="navigateTo('results')">📝 Result Cards</div>
+            <div class="nav-item" data-page="library" onclick="navigateTo('library')">📚 Library</div>
+            <div class="nav-item" data-page="aichat" onclick="navigateTo('aichat')">🤖 AI Assistant</div>
+            <div class="nav-item" data-page="settings" onclick="navigateTo('settings')">⚙️ Settings</div>
+            <div class="nav-item" data-page="backup" onclick="navigateTo('backup')">💾 Data Backup</div>
+        </nav>
+        <div style="padding:12px;border-top:1px solid #1e293b;font-size:11px;color:#475569;text-align:center;">
+            v2.0 • Offline Ready
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <div id="pageContent"></div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+
+    <script>
+        // ============================================
+        // INDEXEDDB SCHEMA & DATABASE LAYER
+        // ============================================
+        const DB_NAME = 'SchoolMS_DB';
+        const DB_VERSION = 3;
+        let db;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('students')) {
+                        const stuStore = db.createObjectStore('students', { keyPath: 'studentId' });
+                        stuStore.createIndex('class', 'class', { unique: false });
+                        stuStore.createIndex('name', 'fullName', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('feeStructure')) {
+                        db.createObjectStore('feeStructure', { keyPath: 'classLevel' });
+                    }
+                    if (!db.objectStoreNames.contains('feePayments')) {
+                        const fpStore = db.createObjectStore('feePayments', { keyPath: 'id',
+                            autoIncrement: true });
+                        fpStore.createIndex('studentId', 'studentId', { unique: false });
+                        fpStore.createIndex('monthYear', 'monthYear', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('attendance')) {
+                        const attStore = db.createObjectStore('attendance', { keyPath: 'id',
+                        autoIncrement: true });
+                        attStore.createIndex('studentId', 'studentId', { unique: false });
+                        attStore.createIndex('date', 'date', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('results')) {
+                        const resStore = db.createObjectStore('results', { keyPath: 'id', autoIncrement: true });
+                        resStore.createIndex('studentId', 'studentId', { unique: false });
+                        resStore.createIndex('examType', 'examType', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('books')) {
+                        const bookStore = db.createObjectStore('books', { keyPath: 'id', autoIncrement: true });
+                        bookStore.createIndex('isbn', 'isbn', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('bookIssues')) {
+                        const biStore = db.createObjectStore('bookIssues', { keyPath: 'id', autoIncrement: true });
+                        biStore.createIndex('studentId', 'studentId', { unique: false });
+                        biStore.createIndex('bookId', 'bookId', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('settings')) {
+                        db.createObjectStore('settings', { keyPath: 'key' });
+                    }
+                };
+                request.onsuccess = (e) => { db = e.target.result;
+                    resolve(db); };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbPut(storeName, data) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readwrite');
+                const store = tx.objectStore(storeName);
+                store.put(data);
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbGetAll(storeName) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readonly');
+                const store = tx.objectStore(storeName);
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbGet(storeName, key) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readonly');
+                const store = tx.objectStore(storeName);
+                const request = store.get(key);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbDelete(storeName, key) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readwrite');
+                const store = tx.objectStore(storeName);
+                store.delete(key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbGetByIndex(storeName, indexName, value) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readonly');
+                const store = tx.objectStore(storeName);
+                const index = store.index(indexName);
+                const request = index.getAll(value);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const colors = { success: '#22c55e', error: '#ef4444', warning: '#f59e0b', info: '#6366f1' };
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = colors[type] || colors.info;
+            toast.style.color = type === 'warning' ? '#000' : '#fff';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        function formatDate(d) {
+            const date = new Date(d);
+            return date.toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function todayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function generateStudentId() {
+            const year = new Date().getFullYear();
+            return 'STU-' + year + '-' + String(Math.floor(Math.random() * 900) + 100);
+        }
+
+        function calculateGrade(percentage) {
+            if (percentage >= 90) return 'A+';
+            if (percentage >= 80) return 'A';
+            if (percentage >= 70) return 'B';
+            if (percentage >= 60) return 'C';
+            if (percentage >= 50) return 'D';
+            return 'F';
+        }
+
+        function getGradeColor(grade) {
+            const map = { 'A+': '#22c55e', 'A': '#4ade80', 'B': '#facc15', 'C': '#fb923c', 'D': '#f87171', 'F': '#ef4444' };
+            return map[grade] || '#94a3b8';
+        }
+
+        // ============================================
+        // SETTINGS HELPERS
+        // ============================================
+        async function getSetting(key, defaultVal = '') {
+            const s = await dbGet('settings', key);
+            return s ? s.value : defaultVal;
+        }
+
+        async function setSetting(key, value) {
+            await dbPut('settings', { key, value });
+            localStorage.setItem('sms_' + key, value);
+        }
+
+        function getLocalSetting(key, defaultVal = '') {
+            return localStorage.getItem('sms_' + key) || defaultVal;
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        let currentPage = 'dashboard';
+
+        async function navigateTo(page) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const navEl = document.querySelector(`[data-page="${page}"]`);
+            if (navEl) navEl.classList.add('active');
+            const content = document.getElementById('pageContent');
+            showLoading(content);
+            try {
+                switch (page) {
+                    case 'dashboard':
+                        await renderDashboard(content);
+                        break;
+                    case 'admissions':
+                        await renderAdmissions(content);
+                        break;
+                    case 'fees':
+                        await renderFees(content);
+                        break;
+                    case 'attendance':
+                        await renderAttendance(content);
+                        break;
+                    case 'results':
+                        await renderResults(content);
+                        break;
+                    case 'library':
+                        await renderLibrary(content);
+                        break;
+                    case 'aichat':
+                        await renderAIChat(content);
+                        break;
+                    case 'settings':
+                        await renderSettings(content);
+                        break;
+                    case 'backup':
+                        await renderBackup(content);
+                        break;
+                    default:
+                        content.innerHTML = '<h2>Page not found</h2>';
+                }
+            } catch (err) {
+                content.innerHTML =
+                    `<div class="card"><p style="color:#ef4444;">Error loading page: ${err.message}</p></div>`;
+            }
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('mainContent').scrollTop = 0;
+        }
+
+        function showLoading(container) {
+            container.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:center;height:300px;"><div class="spinner"></div></div>';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ============================================
+        // SAMPLE DATA INITIALIZATION
+        // ============================================
+        async function initSampleData() {
+            const students = await dbGetAll('students');
+            if (students.length === 0) {
+                const sampleStudents = [
+                    { studentId: 'STU-2024-001', fullName: 'Ahmed Khan', fatherName: 'Muhammad Khan',
+                        dob: '2016-03-15', class: 'Class 5', section: 'A', contact: '03001234567',
+                        address: '123 Main Street, Lahore', admissionDate: '2024-01-10', photo: '' },
+                    { studentId: 'STU-2024-002', fullName: 'Fatima Ali', fatherName: 'Ali Raza', dob: '2015-07-22',
+                        class: 'Class 5', section: 'B', contact: '03007654321', address: '456 Garden Road,
+                        Karachi', admissionDate: '2024-01-12', photo: '' },
+                    { studentId: 'STU-2024-003', fullName: 'Zainab Noor', fatherName: 'Noor Ahmed',
+                        dob: '2017-11-08', class: 'Class 3', section: 'A', contact: '03111234567',
+                        address: '789 Park Lane, Islamabad', admissionDate: '2024-02-01', photo: '' },
+                    { studentId: 'STU-2024-004', fullName: 'Bilal Mahmood', fatherName: 'Mahmood Hassan',
+                        dob: '2014-01-30', class: 'Class 7', section: 'C', contact: '03339876543',
+                        address: '321 Hill View, Peshawar', admissionDate: '2024-01-20', photo: '' },
+                    { studentId: 'STU-2024-005', fullName: 'Ayesha Tariq', fatherName: 'Tariq Mehmood',
+                        dob: '2016-09-14', class: 'Class 4', section: 'B', contact: '03451239876',
+                        address: '567 River Road, Multan', admissionDate: '2024-03-05', photo: '' },
+                ];
+                for (const s of sampleStudents) {
+                    await dbPut('students', s);
+                }
+                // Default fee structure
+                const classes = ['Nursery', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7',
+                    'Class 8', 'Class 9', 'Class 10'
+                ];
+                for (const cls of classes) {
+                    await dbPut('feeStructure', { classLevel: cls, tuition: 2500, transport: 800, exam: 500,
+                        annual: 1200 });
+                }
+                // Default settings
+                await dbPut('settings', { key: 'schoolName', value: 'The Future Academy' });
+                await dbPut('settings', { key: 'schoolAddress', value: '123 Education City, Pakistan' });
+                await dbPut('settings', { key: 'principalName', value: 'Dr. Rashid Ahmed' });
+                await dbPut('settings', { key: 'session', value: '2024-25' });
+                await dbPut('settings', { key: 'geminiApiKey', value: '' });
+                // Some sample fee payments
+                await dbPut('feePayments', { studentId: 'STU-2024-001', monthYear: '2024-06', amount: 3500, paidDate: '2024-06-05',
+                    status: 'paid', category: 'Tuition' });
+                await dbPut('feePayments', { studentId: 'STU-2024-003', monthYear: '2024-06', amount: 3500, paidDate: '2024-06-03',
+                    status: 'paid', category: 'Tuition' });
+                // Sample attendance
+                const today = todayDate();
+                for (const s of sampleStudents) {
+                    await dbPut('attendance', { studentId: s.studentId, date: today, status: 'present', class: s
+                            .class });
+                }
+                console.log('Sample data initialized');
+            }
+            // Sync settings to localStorage
+            const schoolName = await getSetting('schoolName', 'The Future Academy');
+            localStorage.setItem('sms_schoolName', schoolName);
+            document.getElementById('sidebarSchoolName').textContent = schoolName;
+        }
+
+        // ============================================
+        // PAGE RENDERERS
+        // ============================================
+
+        // --- DASHBOARD ---
+        async function renderDashboard(container) {
+            const students = await dbGetAll('students');
+            const feePayments = await dbGetAll('feePayments');
+            const attendance = await dbGetAll('attendance');
+            const bookIssues = await dbGetAll('bookIssues');
+            const today = todayDate();
+            const currentMonth = today.substring(0, 7); // 2024-06
+            const thisMonthPayments = feePayments.filter(fp => fp.paidDate && fp.paidDate.startsWith(currentMonth) && fp
+                .status === 'paid');
+            const totalCollected = thisMonthPayments.reduce((sum, fp) => sum + (parseFloat(fp.amount) || 0), 0);
+            const totalPending = students.length * 3500 - totalCollected;
+            const todayAtt = attendance.filter(a => a.date === today);
+            const presentCount = todayAtt.filter(a => a.status === 'present').length;
+            const attPercent = todayAtt.length > 0 ? Math.round((presentCount / todayAtt.length) * 100) : 0;
+            const issuedBooks = bookIssues.filter(bi => !bi.returnDate);
+            const recentStudents = [...students].sort((a, b) => b.admissionDate.localeCompare(a.admissionDate)).slice(0,
+                5);
+
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;margin-bottom:4px;">📊 Dashboard</h1>
+            <p style="color:#64748b;margin-bottom:20px;">Welcome to School Management System</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+              <div class="card" style="text-align:center;">
+                <div style="font-size:36px;font-weight:700;color:#818cf8;">${students.length}</div>
+                <div style="color:#94a3b8;font-size:13px;">Total Students</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-size:36px;font-weight:700;color:#22c55e;">Rs. ${totalCollected.toLocaleString()}</div>
+                <div style="color:#94a3b8;font-size:13px;">Fee Collected (This Month)</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-size:36px;font-weight:700;color:#ef4444;">Rs. ${Math.max(0,totalPending).toLocaleString()}</div>
+                <div style="color:#94a3b8;font-size:13px;">Fee Pending (This Month)</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-size:36px;font-weight:700;color:#f59e0b;">${attPercent}%</div>
+                <div style="color:#94a3b8;font-size:13px;">Today's Attendance</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-size:36px;font-weight:700;color:#a78bfa;">${issuedBooks.length}</div>
+                <div style="color:#94a3b8;font-size:13px;">Books Currently Issued</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="card">
+                <h3 style="margin:0 0 12px;font-size:16px;">⚡ Quick Actions</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button class="btn btn-accent" onclick="navigateTo('attendance')">📋 Mark Today's Attendance</button>
+                  <button class="btn btn-success" onclick="navigateTo('fees')">💰 Collect Fee</button>
+                  <button class="btn btn-outline" onclick="navigateTo('admissions')">🎓 Add New Student</button>
+                  <button class="btn btn-warning" onclick="navigateTo('results')">📝 Generate Result</button>
+                </div>
+              </div>
+              <div class="card">
+                <h3 style="margin:0 0 12px;font-size:16px;">🆕 Recent Admissions</h3>
+                ${recentStudents.map(s=>`
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;font-size:13px;">
+                  <span><strong>${s.fullName}</strong> - ${s.class} ${s.section}</span>
+                  <span style="color:#64748b;">${formatDate(s.admissionDate)}</span>
+                </div>`).join('')}
+                ${recentStudents.length===0?'<p style="color:#64748b;">No students yet</p>':''}
+              </div>
+            </div>`;
+        }
+
+        // --- ADMISSIONS ---
+        async function renderAdmissions(container) {
+            const students = await dbGetAll('students');
+            const classes = ['Nursery', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7',
+                'Class 8', 'Class 9', 'Class 10'
+            ];
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">🎓 Admission Management</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;align-items:center;">
+              <input type="text" id="admSearch" placeholder="Search by name or ID..." style="max-width:250px;" oninput="filterAdmissions()">
+              <select id="admClassFilter" style="max-width:180px;" onchange="filterAdmissions()">
+                <option value="">All Classes</option>
+                ${classes.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <button class="btn btn-accent" onclick="openAddStudentModal()">+ Add New Student</button>
+              <button class="btn btn-outline" onclick="exportToExcel('students')">📥 Export Excel</button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table id="admTable">
+                <thead><tr><th>Student ID</th><th>Name</th><th>Father</th><th>Class</th><th>Section</th><th>Contact</th><th>Admission Date</th><th>Actions</th></tr></thead>
+                <tbody id="admTableBody"></tbody>
+              </table>
+            </div>`;
+            window._allStudents = students;
+            renderAdmissionsTable(students);
+        }
+
+        function renderAdmissionsTable(students) {
+            const tbody = document.getElementById('admTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = students.map(s => `
+            <tr>
+              <td style="font-weight:600;color:#818cf8;">${s.studentId}</td>
+              <td>${s.fullName}</td>
+              <td>${s.fatherName}</td>
+              <td>${s.class}</td>
+              <td>${s.section}</td>
+              <td>${s.contact}</td>
+              <td>${formatDate(s.admissionDate)}</td>
+              <td>
+                <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="editStudent('${s.studentId}')">✏️</button>
+                <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;color:#ef4444;" onclick="deleteStudent('${s.studentId}')">🗑️</button>
+                <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="printAdmissionSlip('${s.studentId}')">🖨️</button>
+              </td>
+            </tr>`).join('');
+        }
+
+        function filterAdmissions() {
+            const search = (document.getElementById('admSearch')?.value || '').toLowerCase();
+            const clsFilter = document.getElementById('admClassFilter')?.value || '';
+            let filtered = window._allStudents || [];
+            if (search) filtered = filtered.filter(s => s.fullName.toLowerCase().includes(search) || s.studentId
+                .toLowerCase().includes(search));
+            if (clsFilter) filtered = filtered.filter(s => s.class === clsFilter);
+            renderAdmissionsTable(filtered);
+        }
+
+        async function openAddStudentModal(studentId = null) {
+            const isEdit = !!studentId;
+            const student = isEdit ? await dbGet('students', studentId) : null;
+            const modal = document.getElementById('modalContainer');
+            modal.innerHTML = `
+            <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+              <div class="modal">
+                <h2 style="margin:0 0 16px;">${isEdit?'Edit Student':'Add New Student'}</h2>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div><label>Full Name*</label><input id="sfullName" value="${isEdit?student.fullName:''}"></div>
+                  <div><label>Father Name*</label><input id="sfatherName" value="${isEdit?student.fatherName:''}"></div>
+                  <div><label>Date of Birth</label><input type="date" id="sdob" value="${isEdit?student.dob:''}"></div>
+                  <div><label>Class*</label><select id="sclass">${['Nursery','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10'].map(c=>`<option value="${c}" ${isEdit&&student.class===c?'selected':''}>${c}</option>`).join('')}</select></div>
+                  <div><label>Section</label><select id="ssection"><option value="A" ${isEdit&&student.section==='A'?'selected':''}>A</option><option value="B" ${isEdit&&student.section==='B'?'selected':''}>B</option><option value="C" ${isEdit&&student.section==='C'?'selected':''}>C</option></select></div>
+                  <div><label>Contact Number</label><input id="scontact" value="${isEdit?student.contact:''}"></div>
+                  <div style="grid-column:span 2;"><label>Address</label><textarea id="saddress" rows="2">${isEdit?student.address:''}</textarea></div>
+                </div>
+                <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
+                  <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                  <button class="btn btn-accent" id="saveStudentBtn">${isEdit?'Update':'Save'} Student</button>
+                </div>
+              </div>
+            </div>`;
+            document.getElementById('saveStudentBtn').onclick = async () => {
+                const data = {
+                    studentId: isEdit ? studentId : generateStudentId(),
+                    fullName: document.getElementById('sfullName').value.trim(),
+                    fatherName: document.getElementById('sfatherName').value.trim(),
+                    dob: document.getElementById('sdob').value,
+                    class: document.getElementById('sclass').value,
+                    section: document.getElementById('ssection').value,
+                    contact: document.getElementById('scontact').value.trim(),
+                    address: document.getElementById('saddress').value.trim(),
+                    admissionDate: isEdit ? student.admissionDate : todayDate(),
+                    photo: ''
+                };
+                if (!data.fullName || !data.fatherName || !data.class) {
+                    showToast('Please fill required fields', 'warning');
+                    return;
+                }
+                await dbPut('students', data);
+                showToast(isEdit ? 'Student updated!' : 'Student added!');
+                closeModal();
+                navigateTo('admissions');
+            };
+        }
+
+        function editStudent(studentId) { openAddStudentModal(studentId); }
+
+        async function deleteStudent(studentId) {
+            if (!confirm('Are you sure you want to delete this student? This cannot be undone.')) return;
+            await dbDelete('students', studentId);
+            showToast('Student deleted', 'error');
+            navigateTo('admissions');
+        }
+
+        function printAdmissionSlip(studentId) {
+            dbGet('students', studentId).then(async s => {
+                if (!s) return;
+                const schoolName = await getSetting('schoolName', 'The Future Academy');
+                const win = window.open('', '_blank', 'width=700,height=500');
+                win.document.write(`
+                <html><head><title>Admission Slip</title>
+                <style>body{font-family:Arial;padding:30px;text-align:center;}h2{margin:0;}table{width:100%;border-collapse:collapse;margin-top:20px;}td,th{border:1px solid #000;padding:10px;text-align:left;}.header{border-bottom:3px double #000;padding-bottom:15px;margin-bottom:20px;}</style></head>
+                <body>
+                  <div class="header"><h2>${schoolName}</h2><p>Admission Slip</p></div>
+                  <table><tr><td><strong>Student ID:</strong></td><td>${s.studentId}</td></tr>
+                  <tr><td><strong>Name:</strong></td><td>${s.fullName}</td></tr>
+                  <tr><td><strong>Father:</strong></td><td>${s.fatherName}</td></tr>
+                  <tr><td><strong>Class:</strong></td><td>${s.class} - ${s.section}</td></tr>
+                  <tr><td><strong>Admission Date:</strong></td><td>${formatDate(s.admissionDate)}</td></tr>
+                  <tr><td><strong>DOB:</strong></td><td>${s.dob}</td></tr></table>
+                  <p style="margin-top:30px;">Authorized Signature: __________________</p>
+                  <script>window.print();window.close();<\/script>
+                </body></html>`);
+                win.document.close();
+            });
+        }
+
+        function closeModal() { document.getElementById('modalContainer').innerHTML = ''; }
+
+        // --- FEE MANAGEMENT ---
+        async function renderFees(container) {
+            const students = await dbGetAll('students');
+            const feePayments = await dbGetAll('feePayments');
+            const feeStructure = await dbGetAll('feeStructure');
+            const currentMonth = todayDate().substring(0, 7);
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">💰 Fee Management</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;align-items:center;">
+              <select id="feeMonthFilter" style="max-width:180px;"><option value="${currentMonth}">${currentMonth}</option></select>
+              <select id="feeClassFilter" style="max-width:180px;" onchange="renderFeeTable()">
+                <option value="">All Classes</option>
+                ${[...new Set(students.map(s=>s.class))].map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <button class="btn btn-accent" onclick="openFeeSetupModal()">⚙️ Fee Setup</button>
+              <button class="btn btn-success" onclick="openCollectFeeModal()">💵 Collect Fee</button>
+              <button class="btn btn-outline" onclick="exportToExcel('fees')">📥 Export</button>
+              <button class="btn btn-warning" id="aiReminderBtn" onclick="generateAIReminder()">🤖 AI Reminder Letter</button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table><thead><tr><th>Student</th><th>Class</th><th>Month</th><th>Amount</th><th>Status</th><th>Paid Date</th><th>Actions</th></tr></thead>
+              <tbody id="feeTableBody"></tbody></table>
+            </div>
+            <div id="feeSummary" style="margin-top:16px;"></div>`;
+            window._feePayments = feePayments;
+            window._feeStructure = feeStructure;
+            window._allStudentsFee = students;
+            renderFeeTable();
+        }
+
+        function renderFeeTable() {
+            const tbody = document.getElementById('feeTableBody');
+            if (!tbody) return;
+            const clsFilter = document.getElementById('feeClassFilter')?.value || '';
+            const payments = window._feePayments || [];
+            const students = window._allStudentsFee || [];
+            let filteredStudents = clsFilter ? students.filter(s => s.class === clsFilter) : students;
+            const currentMonth = todayDate().substring(0, 7);
+            tbody.innerHTML = filteredStudents.map(s => {
+                const payment = payments.find(p => p.studentId === s.studentId && p.monthYear ===
+                    currentMonth);
+                const status = payment ? 'paid' : 'unpaid';
+                const amount = payment ? payment.amount : (window._feeStructure?.find(f => f
+                    .classLevel === s.class)?.tuition || 2500) + 1000;
+                return `
+            <tr>
+              <td><strong>${s.fullName}</strong><br><small style="color:#64748b;">${s.studentId}</small></td>
+              <td>${s.class} ${s.section}</td>
+              <td>${currentMonth}</td>
+              <td>Rs. ${parseFloat(amount).toLocaleString()}</td>
+              <td><span class="badge ${status==='paid'?'badge-success':'badge-danger'}">${status==='paid'?'Paid':'Unpaid'}</span></td>
+              <td>${payment?formatDate(payment.paidDate):'-'}</td>
+              <td>
+                ${status==='unpaid'?`<button class="btn btn-success" style="padding:4px 10px;font-size:12px;" onclick="markFeePaid('${s.studentId}','${currentMonth}',${amount})">Mark Paid</button>`:''}
+                <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="printFeeReceipt('${s.studentId}','${currentMonth}')">🧾</button>
+              </td>
+            </tr>`;
+            }).join('');
+            const totalUnpaid = filteredStudents.filter(s => !payments.find(p => p.studentId === s.studentId && p
+                .monthYear === currentMonth)).length;
+            document.getElementById('feeSummary').innerHTML = `
+            <div class="card"><strong>Summary:</strong> Total: ${filteredStudents.length} | Paid: ${filteredStudents.length-totalUnpaid} | <span style="color:#ef4444;">Unpaid: ${totalUnpaid}</span></div>`;
+        }
+
+        function markFeePaid(studentId, monthYear, amount) {
+            const modal = document.getElementById('modalContainer');
+            modal.innerHTML = `
+            <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+              <div class="modal">
+                <h2>Collect Fee</h2>
+                <div><label>Amount (Rs.)</label><input type="number" id="feeAmount" value="${amount}"></div>
+                <div><label>Paid Date</label><input type="date" id="feePaidDate" value="${todayDate()}"></div>
+                <div><label>Category</label><select id="feeCategory"><option>Tuition</option><option>Transport</option><option>Exam</option><option>Annual</option></select></div>
+                <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                  <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                  <button class="btn btn-success" id="saveFeeBtn">Save Payment</button>
+                </div>
+              </div>
+            </div>`;
+            document.getElementById('saveFeeBtn').onclick = async () => {
+                const paymentData = {
+                    studentId,
+                    monthYear,
+                    amount: parseFloat(document.getElementById('feeAmount').value),
+                    paidDate: document.getElementById('feePaidDate').value,
+                    status: 'paid',
+                    category: document.getElementById('feeCategory').value
+                };
+                await dbPut('feePayments', paymentData);
+                showToast('Fee collected!');
+                closeModal();
+                navigateTo('fees');
+            };
+        }
+
+        function printFeeReceipt(studentId, monthYear) {
+            Promise.all([dbGet('students', studentId), dbGetAll('feePayments')]).then(async ([s, payments]) => {
+                const payment = payments.find(p => p.studentId === studentId && p.monthYear === monthYear);
+                if (!s || !payment) { showToast('No receipt found', 'warning'); return; }
+                const schoolName = await getSetting('schoolName', 'The Future Academy');
+                const win = window.open('', '_blank', 'width=700,height=500');
+                win.document.write(`
+                <html><head><title>Fee Receipt</title>
+                <style>body{font-family:Arial;padding:30px;}h2{margin:0;}table{width:100%;border-collapse:collapse;margin-top:15px;}td,th{border:1px solid #000;padding:8px;}</style></head>
+                <body><h2>${schoolName}</h2><p>Fee Receipt</p>
+                <table><tr><td>Student:</td><td>${s.fullName} (${s.studentId})</td></tr>
+                <tr><td>Month:</td><td>${monthYear}</td></tr><tr><td>Amount:</td><td>Rs. ${payment.amount}</td></tr>
+                <tr><td>Date:</td><td>${formatDate(payment.paidDate)}</td></tr></table>
+                <p>Signature: ______________</p><script>window.print();window.close();<\/script></body></html>`);
+                win.document.close();
+            });
+        }
+
+        function openCollectFeeModal() {
+            const modal = document.getElementById('modalContainer');
+            dbGetAll('students').then(students => {
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>Collect Fee</h2>
+                    <div><label>Student</label><select id="feeStudentSelect">${students.map(s=>`<option value="${s.studentId}">${s.fullName} - ${s.class}</option>`).join('')}</select></div>
+                    <div><label>Month</label><input type="month" id="feeMonthInput" value="${todayDate().substring(0,7)}"></div>
+                    <div><label>Amount (Rs.)</label><input type="number" id="feeAmountInput" value="3500"></div>
+                    <div><label>Category</label><select id="feeCatInput"><option>Tuition</option><option>Transport</option><option>Exam</option><option>Annual</option></select></div>
+                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                      <button class="btn btn-success" id="saveCollectFeeBtn">Save</button>
+                    </div>
+                  </div>
+                </div>`;
+                document.getElementById('saveCollectFeeBtn').onclick = async () => {
+                    await dbPut('feePayments', {
+                        studentId: document.getElementById('feeStudentSelect').value,
+                        monthYear: document.getElementById('feeMonthInput').value,
+                        amount: parseFloat(document.getElementById('feeAmountInput').value),
+                        paidDate: todayDate(),
+                        status: 'paid',
+                        category: document.getElementById('feeCatInput').value
+                    });
+                    showToast('Fee collected!');
+                    closeModal();
+                    navigateTo('fees');
+                };
+            });
+        }
+
+        function openFeeSetupModal() {
+            const modal = document.getElementById('modalContainer');
+            dbGetAll('feeStructure').then(fs => {
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>Fee Structure Setup</h2>
+                    <div id="feeSetupList">${fs.map(f=>`
+                      <div style="display:flex;gap:8px;align-items:center;margin:6px 0;">
+                        <strong style="min-width:100px;">${f.classLevel}:</strong>
+                        <span>Tuition: Rs.${f.tuition}</span> <span>Transport: Rs.${f.transport}</span>
+                        <span>Exam: Rs.${f.exam}</span> <span>Annual: Rs.${f.annual}</span>
+                      </div>`).join('')}</div>
+                    <p style="color:#64748b;font-size:12px;">Edit coming soon. Use Settings for full configuration.</p>
+                    <button class="btn btn-outline" onclick="closeModal()" style="margin-top:8px;">Close</button>
+                  </div>
+                </div>`;
+            });
+        }
+
+        async function generateAIReminder() {
+            const apiKey = getLocalSetting('sms_geminiApiKey', '');
+            if (!apiKey) { showToast('Please set Gemini API Key in Settings first', 'warning');
+                navigateTo('settings'); return; }
+            showToast('Generating AI reminder...', 'info');
+            const payments = await dbGetAll('feePayments');
+            const students = await dbGetAll('students');
+            const currentMonth = todayDate().substring(0, 7);
+            const defaulters = students.filter(s => !payments.find(p => p.studentId === s.studentId && p.monthYear ===
+                currentMonth));
+            if (defaulters.length === 0) { showToast('No defaulters this month!', 'success'); return; }
+            const defaulterNames = defaulters.map(s => s.fullName + ' (' + s.class + ')').join(', ');
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `Write a professional fee reminder letter in Urdu (with some English terms) for the following students who haven't paid their monthly fee: ${defaulterNames}. The letter should be polite but firm, mentioning the importance of timely fee payment. Use a mix of Urdu and English (Hinglish style). Keep it under 200 words.` }] }]
+                        })
+                    });
+                const data = await response.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Failed to generate. Please try again.';
+                const modal = document.getElementById('modalContainer');
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>🤖 AI Fee Reminder Letter</h2>
+                    <div style="background:#0f172a;padding:16px;border-radius:8px;white-space:pre-wrap;max-height:400px;overflow-y:auto;">${text}</div>
+                    <div style="margin-top:12px;display:flex;gap:8px;">
+                      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+                      <button class="btn btn-accent" onclick="window.print()">🖨️ Print</button>
+                    </div>
+                  </div>
+                </div>`;
+            } catch (err) {
+                showToast('AI Error: ' + err.message, 'error');
+            }
+        }
+
+        // --- ATTENDANCE ---
+        async function renderAttendance(container) {
+            const students = await dbGetAll('students');
+            const attendance = await dbGetAll('attendance');
+            const classes = [...new Set(students.map(s => s.class))];
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">📋 Attendance System</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;align-items:center;">
+              <select id="attClassFilter" style="max-width:180px;">${classes.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+              <input type="date" id="attDateFilter" value="${todayDate()}" style="max-width:180px;">
+              <button class="btn btn-accent" onclick="loadAttendanceForDate()">📅 Load</button>
+              <button class="btn btn-success" onclick="markAllPresent()">✅ Mark All Present</button>
+              <button class="btn btn-outline" onclick="exportToExcel('attendance')">📥 Export</button>
+              <button class="btn btn-warning" id="aiAttReportBtn" onclick="generateAIAttendanceReport()">🤖 AI Report</button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table><thead><tr><th>Student</th><th>Class</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="attTableBody"></tbody></table>
+            </div>
+            <div id="attSummary" style="margin-top:16px;"></div>`;
+            window._allAttendance = attendance;
+            window._allStudentsAtt = students;
+            loadAttendanceForDate();
+        }
+
+        function loadAttendanceForDate() {
+            const clsFilter = document.getElementById('attClassFilter')?.value || '';
+            const dateFilter = document.getElementById('attDateFilter')?.value || todayDate();
+            const students = window._allStudentsAtt || [];
+            const attendance = window._allAttendance || [];
+            const filteredStudents = clsFilter ? students.filter(s => s.class === clsFilter) : students;
+            const tbody = document.getElementById('attTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = filteredStudents.map(s => {
+                const att = attendance.find(a => a.studentId === s.studentId && a.date === dateFilter);
+                const status = att ? att.status : 'unmarked';
+                return `
+            <tr>
+              <td><strong>${s.fullName}</strong></td><td>${s.class} ${s.section}</td>
+              <td><span class="badge ${status==='present'?'badge-success':status==='absent'?'badge-danger':status==='leave'?'badge-warning':'badge-info'}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td>
+              <td>
+                <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="markAttendance('${s.studentId}','${dateFilter}','present','${s.class}')">✅P</button>
+                <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:#ef4444;" onclick="markAttendance('${s.studentId}','${dateFilter}','absent','${s.class}')">❌A</button>
+                <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:#f59e0b;" onclick="markAttendance('${s.studentId}','${dateFilter}','leave','${s.class}')">🏷️L</button>
+              </td>
+            </tr>`;
+            }).join('');
+            const presentCount = filteredStudents.filter(s => attendance.find(a => a.studentId === s.studentId && a.date ===
+                dateFilter && a.status === 'present')).length;
+            document.getElementById('attSummary').innerHTML =
+                `<div class="card"><strong>${dateFilter}:</strong> Present: ${presentCount}/${filteredStudents.length} (${filteredStudents.length>0?Math.round(presentCount/filteredStudents.length*100):0}%)</div>`;
+        }
+
+        async function markAttendance(studentId, date, status, cls) {
+            const existing = (await dbGetAll('attendance')).find(a => a.studentId === studentId && a.date === date);
+            if (existing) await dbDelete('attendance', existing.id);
+            await dbPut('attendance', { studentId, date, status, class: cls });
+            window._allAttendance = await dbGetAll('attendance');
+            loadAttendanceForDate();
+        }
+
+        async function markAllPresent() {
+            const clsFilter = document.getElementById('attClassFilter')?.value || '';
+            const dateFilter = document.getElementById('attDateFilter')?.value || todayDate();
+            const students = window._allStudentsAtt || [];
+            const filtered = clsFilter ? students.filter(s => s.class === clsFilter) : students;
+            for (const s of filtered) {
+                const existing = (await dbGetAll('attendance')).find(a => a.studentId === s.studentId && a.date ===
+                    dateFilter);
+                if (existing) await dbDelete('attendance', existing.id);
+                await dbPut('attendance', { studentId: s.studentId, date: dateFilter, status: 'present', class: s.class });
+            }
+            window._allAttendance = await dbGetAll('attendance');
+            loadAttendanceForDate();
+            showToast(`Marked ${filtered.length} students present!`);
+        }
+
+        async function generateAIAttendanceReport() {
+            const apiKey = getLocalSetting('sms_geminiApiKey', '');
+            if (!apiKey) { showToast('Please set Gemini API Key in Settings first', 'warning'); return; }
+            showToast('Generating AI report...', 'info');
+            const attendance = await dbGetAll('attendance');
+            const students = await dbGetAll('students');
+            const currentMonth = todayDate().substring(0, 7);
+            const monthAtt = attendance.filter(a => a.date.startsWith(currentMonth));
+            const summary = students.map(s => {
+                const total = monthAtt.filter(a => a.studentId === s.studentId).length;
+                const present = monthAtt.filter(a => a.studentId === s.studentId && a.status === 'present').length;
+                const pct = total > 0 ? Math.round((present / total) * 100) : 0;
+                return `${s.fullName} (${s.class}): ${pct}% attendance (${present}/${total} days)`;
+            }).join('\n');
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `Analyze this monthly attendance data and write a professional summary report in English with some Urdu terms mixed in (Hinglish). Highlight students below 75% attendance as concerning. Here's the data:\n${summary}\n\nKeep it under 250 words.` }] }]
+                        })
+                    });
+                const data = await response.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+                    'Failed to generate report.';
+                const modal = document.getElementById('modalContainer');
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>🤖 AI Attendance Report</h2>
+                    <div style="background:#0f172a;padding:16px;border-radius:8px;white-space:pre-wrap;max-height:400px;overflow-y:auto;">${text}</div>
+                    <button class="btn btn-outline" onclick="closeModal()" style="margin-top:8px;">Close</button>
+                  </div>
+                </div>`;
+            } catch (err) { showToast('AI Error: ' + err.message, 'error'); }
+        }
+
+        // --- RESULTS ---
+        async function renderResults(container) {
+            const students = await dbGetAll('students');
+            const results = await dbGetAll('results');
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">📝 Result Card Generator</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;align-items:center;">
+              <select id="resStudentSelect" style="max-width:220px;">${students.map(s=>`<option value="${s.studentId}">${s.fullName} - ${s.class}</option>`).join('')}</select>
+              <select id="resExamType" style="max-width:180px;"><option>Monthly</option><option>Mid Term</option><option>Final</option></select>
+              <button class="btn btn-accent" onclick="openMarksEntry()">📝 Enter Marks</button>
+              <button class="btn btn-outline" onclick="exportToExcel('results')">📥 Export</button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table><thead><tr><th>Student</th><th>Exam</th><th>Total</th><th>Percentage</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="resTableBody">${results.map(r=>{
+                const s=students.find(st=>st.studentId===r.studentId);
+                return `<tr><td>${s?s.fullName:r.studentId}</td><td>${r.examType}</td><td>${r.totalMarks}/${r.maxMarks}</td><td>${r.percentage}%</td><td><span style="color:${getGradeColor(r.grade)};font-weight:700;">${r.grade}</span></td><td><span class="badge ${r.status==='Pass'?'badge-success':'badge-danger'}">${r.status}</span></td><td><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="printResultCard(${r.id})">🖨️</button></td></tr>`;
+              }).join('')}</tbody></table>
+            </div>`;
+            window._allResults = results;
+            window._allStudentsRes = students;
+        }
+
+        function openMarksEntry() {
+            const studentId = document.getElementById('resStudentSelect')?.value;
+            const examType = document.getElementById('resExamType')?.value;
+            if (!studentId) { showToast('Select a student', 'warning'); return; }
+            const modal = document.getElementById('modalContainer');
+            modal.innerHTML = `
+            <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+              <div class="modal"><h2>Marks Entry</h2>
+                <p>Student: ${studentId} | Exam: ${examType}</p>
+                <div id="marksFields">
+                  ${['English','Urdu','Mathematics','Science','Islamiat','Social Studies'].map(sub=>`
+                    <div style="display:flex;gap:8px;align-items:center;margin:6px 0;">
+                      <label style="min-width:120px;">${sub}</label>
+                      <input type="number" class="markInput" data-subject="${sub}" placeholder="Marks" style="max-width:80px;" min="0" max="100">
+                      <span>/ 100</span>
+                    </div>`).join('')}
+                </div>
+                <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                  <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                  <button class="btn btn-accent" id="saveMarksBtn">Calculate & Save</button>
+                </div>
+              </div>
+            </div>`;
+            document.getElementById('saveMarksBtn').onclick = async () => {
+                const inputs = document.querySelectorAll('.markInput');
+                let totalMarks = 0;
+                const subjectMarks = [];
+                inputs.forEach(inp => {
+                    const marks = parseInt(inp.value) || 0;
+                    totalMarks += marks;
+                    subjectMarks.push({ subject: inp.dataset.subject, marks, maxMarks: 100 });
+                });
+                const maxMarks = inputs.length * 100;
+                const percentage = Math.round((totalMarks / maxMarks) * 100);
+                const grade = calculateGrade(percentage);
+                const status = percentage >= 50 ? 'Pass' : 'Fail';
+                const resultData = {
+                    studentId,
+                    examType,
+                    subjectMarks,
+                    totalMarks,
+                    maxMarks,
+                    percentage,
+                    grade,
+                    status,
+                    date: todayDate()
+                };
+                await dbPut('results', resultData);
+                // Generate AI remarks
+                const apiKey = getLocalSetting('sms_geminiApiKey', '');
+                let remarks = '';
+                if (apiKey) {
+                    try {
+                        const response = await fetch(
+                            `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+                            {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{ parts: [{ text: `Write a short teacher remark (2-3 sentences) for a student who scored ${percentage}% (Grade: ${grade}) in ${examType} exam. ${status==='Fail'?'Use encouraging tone to motivate improvement.':'Use professional tone.'} Mix English with some Urdu (Hinglish). Keep it under 50 words.` }] }]
+                                })
+                            });
+                        const data = await response.json();
+                        remarks = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    } catch (e) { remarks = ''; }
+                }
+                resultData.remarks = remarks || (status === 'Pass' ? 'Good performance. Keep it up!' :
+                    'Needs improvement. Work harder!');
+                await dbPut('results', resultData);
+                showToast('Result saved!');
+                closeModal();
+                navigateTo('results');
+            };
+        }
+
+        function printResultCard(resultId) {
+            Promise.all([dbGetAll('results'), dbGetAll('students')]).then(async ([results, students]) => {
+                const r = results.find(res => res.id === resultId);
+                if (!r) return;
+                const s = students.find(st => st.studentId === r.studentId);
+                const schoolName = await getSetting('schoolName', 'The Future Academy');
+                const win = window.open('', '_blank', 'width=750,height=600');
+                win.document.write(`
+                <html><head><title>Result Card</title>
+                <style>body{font-family:Arial;padding:25px;}h2{text-align:center;margin:0;}table{width:100%;border-collapse:collapse;margin-top:15px;}td,th{border:1px solid #000;padding:8px;text-align:center;}.header{border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:15px;}</style></head>
+                <body>
+                  <div class="header"><h2>${schoolName}</h2><p style="text-align:center;">Result Card - ${r.examType} Exam</p></div>
+                  <p><strong>Student:</strong> ${s?s.fullName:r.studentId} | <strong>Class:</strong> ${s?s.class:'N/A'} | <strong>Date:</strong> ${formatDate(r.date)}</p>
+                  <table><thead><tr><th>Subject</th><th>Marks</th><th>Max Marks</th></tr></thead>
+                  <tbody>${(r.subjectMarks||[]).map(sm=>`<tr><td>${sm.subject}</td><td>${sm.marks}</td><td>${sm.maxMarks}</td></tr>`).join('')}</tbody>
+                  <tfoot><tr><th>Total</th><th>${r.totalMarks}</th><th>${r.maxMarks}</th></tr></tfoot></table>
+                  <p><strong>Percentage:</strong> ${r.percentage}% | <strong>Grade:</strong> ${r.grade} | <strong>Status:</strong> ${r.status}</p>
+                  <p><strong>Teacher Remarks:</strong> ${r.remarks||'N/A'}</p>
+                  <p style="margin-top:30px;">Principal: ______________ | Teacher: ______________</p>
+                  <script>window.print();window.close();<\/script>
+                </body></html>`);
+                win.document.close();
+            });
+        }
+
+        // --- LIBRARY ---
+        async function renderLibrary(container) {
+            const books = await dbGetAll('books');
+            const issues = await dbGetAll('bookIssues');
+            const students = await dbGetAll('students');
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">📚 Library Management</h1>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;">
+              <button class="btn btn-accent" onclick="openAddBookModal()">+ Add Book</button>
+              <button class="btn btn-success" onclick="openIssueBookModal()">📖 Issue Book</button>
+              <button class="btn btn-outline" onclick="exportToExcel('library')">📥 Export</button>
+              <input type="text" id="libSearch" placeholder="Search books..." style="max-width:200px;" oninput="filterLibraryBooks()">
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table><thead><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Qty</th><th>Available</th><th>Actions</th></tr></thead>
+              <tbody id="libTableBody">${books.map(b=>{
+                const issued=issues.filter(i=>i.bookId===b.id&&!i.returnDate).length;
+                const avail=b.quantity-issued;
+                return `<tr><td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.isbn}</td><td>${b.category}</td><td>${b.quantity}</td><td><span class="badge ${avail>0?'badge-success':'badge-danger'}">${avail}</span></td><td><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="editBook(${b.id})">✏️</button><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:#ef4444;" onclick="deleteBook(${b.id})">🗑️</button></td></tr>`;
+              }).join('')}</tbody></table>
+            </div>
+            <h3 style="margin-top:20px;">Currently Issued Books</h3>
+            <div class="card" style="overflow-x:auto;">
+              <table><thead><tr><th>Book</th><th>Student</th><th>Issue Date</th><th>Due Date</th><th>Fine</th><th>Action</th></tr></thead>
+              <tbody>${issues.filter(i=>!i.returnDate).map(i=>{
+                const b=books.find(bk=>bk.id===i.bookId);
+                const s=students.find(st=>st.studentId===i.studentId);
+                const dueDate=new Date(i.dueDate);const today=new Date();
+                const fine= today>dueDate ? Math.floor((today-dueDate)/(1000*60*60*24))*5 : 0;
+                return `<tr><td>${b?b.title:'N/A'}</td><td>${s?s.fullName:i.studentId}</td><td>${formatDate(i.issueDate)}</td><td>${formatDate(i.dueDate)}</td><td style="color:${fine>0?'#ef4444':'#22c55e'};">Rs. ${fine}</td><td><button class="btn btn-success" style="padding:4px 8px;font-size:11px;" onclick="returnBook(${i.id})">Return</button></td></tr>`;
+              }).join('')}</tbody></table>
+            </div>`;
+            window._allBooks = books;
+            window._allIssues = issues;
+            window._allStudentsLib = students;
+        }
+
+        function filterLibraryBooks() {
+            const search = (document.getElementById('libSearch')?.value || '').toLowerCase();
+            const books = window._allBooks || [];
+            const filtered = search ? books.filter(b => b.title.toLowerCase().includes(search) || b.author.toLowerCase()
+                .includes(search)) : books;
+            const tbody = document.getElementById('libTableBody');
+            if (!tbody) return;
+            const issues = window._allIssues || [];
+            tbody.innerHTML = filtered.map(b => {
+                const issued = issues.filter(i => i.bookId === b.id && !i.returnDate).length;
+                const avail = b.quantity - issued;
+                return `<tr><td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.isbn}</td><td>${b.category}</td><td>${b.quantity}</td><td><span class="badge ${avail>0?'badge-success':'badge-danger'}">${avail}</span></td><td><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="editBook(${b.id})">✏️</button><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:#ef4444;" onclick="deleteBook(${b.id})">🗑️</button></td></tr>`;
+            }).join('');
+        }
+
+        function openAddBookModal(bookId = null) {
+            const isEdit = !!bookId;
+            dbGetAll('books').then(books => {
+                const book = isEdit ? books.find(b => b.id === bookId) : null;
+                const modal = document.getElementById('modalContainer');
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>${isEdit?'Edit':'Add'} Book</h2>
+                    <div><label>Title</label><input id="bTitle" value="${isEdit?book.title:''}"></div>
+                    <div><label>Author</label><input id="bAuthor" value="${isEdit?book.author:''}"></div>
+                    <div><label>ISBN</label><input id="bIsbn" value="${isEdit?book.isbn:''}"></div>
+                    <div><label>Category</label><select id="bCategory"><option>Fiction</option><option>Non-Fiction</option><option>Science</option><option>History</option><option>Mathematics</option><option>Urdu Literature</option><option>English Literature</option></select></div>
+                    <div><label>Quantity</label><input type="number" id="bQuantity" value="${isEdit?book.quantity:'1'}" min="1"></div>
+                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                      <button class="btn btn-accent" id="saveBookBtn">${isEdit?'Update':'Add'}</button>
+                    </div>
+                  </div>
+                </div>`;
+                document.getElementById('saveBookBtn').onclick = async () => {
+                    const bookData = {
+                        id: isEdit ? bookId : undefined,
+                        title: document.getElementById('bTitle').value.trim(),
+                        author: document.getElementById('bAuthor').value.trim(),
+                        isbn: document.getElementById('bIsbn').value.trim(),
+                        category: document.getElementById('bCategory').value,
+                        quantity: parseInt(document.getElementById('bQuantity').value)
+                    };
+                    if (!bookData.title) { showToast('Title required', 'warning'); return; }
+                    if (isEdit) bookData.id = bookId;
+                    await dbPut('books', bookData);
+                    showToast(isEdit ? 'Book updated!' : 'Book added!');
+                    closeModal();
+                    navigateTo('library');
+                };
+            });
+        }
+
+        function editBook(id) { openAddBookModal(id); }
+
+        async function deleteBook(id) {
+            if (!confirm('Delete this book?')) return;
+            await dbDelete('books', id);
+            showToast('Book deleted', 'error');
+            navigateTo('library');
+        }
+
+        function openIssueBookModal() {
+            Promise.all([dbGetAll('books'), dbGetAll('students')]).then(([books, students]) => {
+                const availBooks = books.filter(b => {
+                    const issued = (window._allIssues || []).filter(i => i.bookId === b.id && !i
+                        .returnDate).length;
+                    return b.quantity - issued > 0;
+                });
+                const modal = document.getElementById('modalContainer');
+                modal.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                  <div class="modal"><h2>Issue Book</h2>
+                    <div><label>Book</label><select id="issueBookId">${availBooks.map(b=>`<option value="${b.id}">${b.title} (${b.isbn})</option>`).join('')}</select></div>
+                    <div><label>Student</label><select id="issueStudentId">${students.map(s=>`<option value="${s.studentId}">${s.fullName} - ${s.class}</option>`).join('')}</select></div>
+                    <div><label>Issue Date</label><input type="date" id="issueDate" value="${todayDate()}"></div>
+                    <div><label>Due Date</label><input type="date" id="dueDate" value="${new Date(Date.now()+14*24*60*60*1000).toISOString().split('T')[0]}"></div>
+                    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                      <button class="btn btn-success" id="saveIssueBtn">Issue Book</button>
+                    </div>
+                  </div>
+                </div>`;
+                document.getElementById('saveIssueBtn').onclick = async () => {
+                    await dbPut('bookIssues', {
+                        bookId: parseInt(document.getElementById('issueBookId').value),
+                        studentId: document.getElementById('issueStudentId').value,
+                        issueDate: document.getElementById('issueDate').value,
+                        dueDate: document.getElementById('dueDate').value,
+                        returnDate: null
+                    });
+                    showToast('Book issued!');
+                    closeModal();
+                    navigateTo('library');
+                };
+            });
+        }
+
+        async function returnBook(issueId) {
+            const issues = await dbGetAll('bookIssues');
+            const issue = issues.find(i => i.id === issueId);
+            if (issue) {
+                issue.returnDate = todayDate();
+                await dbPut('bookIssues', issue);
+                showToast('Book returned!');
+                navigateTo('library');
+            }
+        }
+
+        // --- AI CHAT ---
+        async function renderAIChat(container) {
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">🤖 AI Assistant Chatbot</h1>
+            <p style="color:#64748b;">Ask questions about school data in Urdu/English (Hinglish)</p>
+            <div class="card" style="height:450px;display:flex;flex-direction:column;">
+              <div id="chatMessages" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#0f172a;padding:10px;border-radius:8px;font-size:13px;color:#94a3b8;">👋 Hello! I can answer questions about your school data. Try: "Kitne students hain?" or "Class 5 mein kaun absent hai?" or "Fee pending kis ka hai?"</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <input type="text" id="chatInput" placeholder="Type your question..." style="flex:1;" onkeypress="if(event.key==='Enter')sendChatMessage()">
+                <button class="btn btn-accent" onclick="sendChatMessage()">Send</button>
+              </div>
+            </div>`;
+            window._chatContext = await buildChatContext();
+        }
+
+        async function buildChatContext() {
+            const students = await dbGetAll('students');
+            const feePayments = await dbGetAll('feePayments');
+            const attendance = await dbGetAll('attendance');
+            const results = await dbGetAll('results');
+            const books = await dbGetAll('books');
+            const issues = await dbGetAll('bookIssues');
+            const currentMonth = todayDate().substring(0, 7);
+            const today = todayDate();
+            const todayAtt = attendance.filter(a => a.date === today);
+            const presentToday = todayAtt.filter(a => a.status === 'present').length;
+            const monthPayments = feePayments.filter(fp => fp.monthYear === currentMonth && fp.status === 'paid');
+            const totalCollected = monthPayments.reduce((s, fp) => s + parseFloat(fp.amount || 0), 0);
+            const paidStudentIds = monthPayments.map(fp => fp.studentId);
+            const defaulters = students.filter(s => !paidStudentIds.includes(s.studentId));
+            return {
+                totalStudents: students.length,
+                students,
+                currentMonth,
+                today,
+                presentToday,
+                totalAttToday: todayAtt.length,
+                totalCollected,
+                defaulters: defaulters.map(s => ({ name: s.fullName, class: s.class, id: s.studentId })),
+                totalBooks: books.length,
+                issuedBooks: issues.filter(i => !i.returnDate).length,
+                resultsCount: results.length,
+                topStudents: results.filter(r => r.percentage >= 80).map(r => {
+                    const s = students.find(st => st.studentId === r.studentId);
+                    return { name: s ? s.fullName : r.studentId, percentage: r.percentage, grade: r.grade };
+                }).slice(0, 5),
+            };
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input?.value.trim();
+            if (!msg) return;
+            const messagesDiv = document.getElementById('chatMessages');
+            if (!messagesDiv) return;
+            messagesDiv.innerHTML +=
+                `<div style="background:#6366f1;padding:10px;border-radius:8px;align-self:flex-end;max-width:80%;font-size:13px;">${msg}</div>`;
+            input.value = '';
+            messagesDiv.innerHTML +=
+                '<div style="background:#1e293b;padding:10px;border-radius:8px;font-size:13px;"><div class="spinner"></div> Thinking...</div>';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            const apiKey = getLocalSetting('sms_geminiApiKey', '');
+            if (!apiKey) {
+                messagesDiv.lastElementChild.innerHTML =
+                    '⚠️ Please set Gemini API Key in Settings first. Go to ⚙️ Settings.';
+                return;
+            }
+            const ctx = window._chatContext || await buildChatContext();
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `You are a school management AI assistant. Answer the user's question using this LIVE school data. Respond in Hinglish (mix of Urdu and English). Be conversational and helpful.\n\nDATA:\n- Total Students: ${ctx.totalStudents}\n- Today (${ctx.today}): ${ctx.presentToday}/${ctx.totalAttToday} present\n- Current Month: ${ctx.currentMonth}\n- Fee Collected This Month: Rs. ${ctx.totalCollected}\n- Fee Defaulters (${ctx.defaulters.length}): ${ctx.defaulters.map(d=>d.name+' ('+d.class+')').join(', ')}\n- Total Books: ${ctx.totalBooks}, Issued: ${ctx.issuedBooks}\n- Recent Top Students: ${ctx.topStudents.map(t=>t.name+' - '+t.percentage+'%').join(', ')}\n- Student List: ${ctx.students.map(s=>s.fullName+' ('+s.class+' '+s.section+', ID:'+s.studentId+')').join('; ')}\n\nUser Question: ${msg}\n\nAnswer concisely in 2-4 sentences.` }] }]
+                        })
+                    });
+                const data = await response.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+                    'Sorry, I could not process that. Please try again.';
+                messagesDiv.lastElementChild.innerHTML = reply;
+            } catch (err) {
+                messagesDiv.lastElementChild.innerHTML = '❌ Error: ' + err.message + '. Check your API key in Settings.';
+            }
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // --- SETTINGS ---
+        async function renderSettings(container) {
+            const schoolName = await getSetting('schoolName', 'The Future Academy');
+            const schoolAddress = await getSetting('schoolAddress', '123 Education City, Pakistan');
+            const principalName = await getSetting('principalName', 'Dr. Rashid Ahmed');
+            const session = await getSetting('session', '2024-25');
+            const apiKey = getLocalSetting('sms_geminiApiKey', '');
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">⚙️ Settings</h1>
+            <div class="card" style="max-width:600px;margin-top:16px;">
+              <div style="margin:10px 0;"><label>School Name</label><input id="setSchoolName" value="${schoolName}"></div>
+              <div style="margin:10px 0;"><label>School Address</label><textarea id="setSchoolAddress" rows="2">${schoolAddress}</textarea></div>
+              <div style="margin:10px 0;"><label>Principal Name</label><input id="setPrincipalName" value="${principalName}"></div>
+              <div style="margin:10px 0;"><label>Current Session</label><input id="setSession" value="${session}"></div>
+              <div style="margin:10px 0;"><label>Google Gemini API Key</label><input type="password" id="setApiKey" value="${apiKey}" placeholder="Enter your Gemini API key"><small style="color:#64748b;">Get free key at: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#818cf8;">aistudio.google.com</a></small></div>
+              <button class="btn btn-accent" onclick="saveAllSettings()" style="margin-top:12px;">💾 Save Settings</button>
+            </div>
+            <div class="card" style="max-width:600px;margin-top:16px;">
+              <h3>Fee Structure Per Class</h3>
+              <div id="feeStructureSettings"></div>
+              <button class="btn btn-outline" onclick="loadFeeStructureSettings()" style="margin-top:8px;">🔄 Refresh</button>
+            </div>`;
+            loadFeeStructureSettings();
+        }
+
+        async function loadFeeStructureSettings() {
+            const fs = await dbGetAll('feeStructure');
+            const div = document.getElementById('feeStructureSettings');
+            if (!div) return;
+            const classes = ['Nursery', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7',
+                'Class 8', 'Class 9', 'Class 10'
+            ];
+            div.innerHTML = classes.map(cls => {
+                const f = fs.find(x => x.classLevel === cls) || { tuition: 2500, transport: 800, exam: 500,
+                    annual: 1200 };
+                return `<div style="display:flex;gap:6px;align-items:center;margin:4px 0;font-size:12px;">
+              <strong style="min-width:80px;">${cls}:</strong>
+              <span>T: <input type="number" class="fsInput" data-class="${cls}" data-field="tuition" value="${f.tuition}" style="width:70px;padding:4px;"></span>
+              <span>Tr: <input type="number" class="fsInput" data-class="${cls}" data-field="transport" value="${f.transport}" style="width:70px;padding:4px;"></span>
+              <span>Ex: <input type="number" class="fsInput" data-class="${cls}" data-field="exam" value="${f.exam}" style="width:70px;padding:4px;"></span>
+              <span>An: <input type="number" class="fsInput" data-class="${cls}" data-field="annual" value="${f.annual}" style="width:70px;padding:4px;"></span>
+            </div>`;
+            }).join('') +
+                '<button class="btn btn-accent" onclick="saveFeeStructureSettings()" style="margin-top:8px;font-size:12px;">💾 Save Fee Structure</button>';
+        }
+
+        async function saveFeeStructureSettings() {
+            const inputs = document.querySelectorAll('.fsInput');
+            const dataMap = {};
+            inputs.forEach(inp => {
+                const cls = inp.dataset.class;
+                const field = inp.dataset.field;
+                if (!dataMap[cls]) dataMap[cls] = { classLevel: cls, tuition: 2500, transport: 800, exam: 500,
+                    annual: 1200 };
+                dataMap[cls][field] = parseInt(inp.value) || 0;
+            });
+            for (const cls in dataMap) {
+                await dbPut('feeStructure', dataMap[cls]);
+            }
+            showToast('Fee structure saved!');
+        }
+
+        async function saveAllSettings() {
+            await setSetting('schoolName', document.getElementById('setSchoolName').value.trim());
+            await setSetting('schoolAddress', document.getElementById('setSchoolAddress').value.trim());
+            await setSetting('principalName', document.getElementById('setPrincipalName').value.trim());
+            await setSetting('session', document.getElementById('setSession').value.trim());
+            const apiKey = document.getElementById('setApiKey').value.trim();
+            localStorage.setItem('sms_geminiApiKey', apiKey);
+            document.getElementById('sidebarSchoolName').textContent = document.getElementById('setSchoolName').value
+                .trim();
+            showToast('Settings saved!');
+        }
+
+        // --- BACKUP ---
+        async function renderBackup(container) {
+            container.innerHTML = `
+            <h1 style="font-size:26px;font-weight:700;">💾 Data Backup & Restore</h1>
+            <div class="card" style="max-width:600px;margin-top:16px;">
+              <h3>Export Full Backup</h3>
+              <p style="color:#94a3b8;font-size:13px;">Download all data as a single JSON file.</p>
+              <button class="btn btn-accent" onclick="exportFullBackup()">📥 Download Backup (JSON)</button>
+            </div>
+            <div class="card" style="max-width:600px;margin-top:16px;">
+              <h3>Restore Backup</h3>
+              <p style="color:#94a3b8;font-size:13px;">⚠️ This will replace ALL current data. Make sure you have a backup first.</p>
+              <input type="file" id="backupFileInput" accept=".json" style="margin:8px 0;">
+              <button class="btn btn-warning" onclick="restoreBackup()">📤 Restore from JSON</button>
+            </div>
+            <div class="card" style="max-width:600px;margin-top:16px;">
+              <h3>Auto Backup Reminder</h3>
+              <p style="color:#94a3b8;font-size:13px;">Last backup: <span id="lastBackupDate">${localStorage.getItem('sms_lastBackup')||'Never'}</span></p>
+              <button class="btn btn-outline" onclick="markBackupDone()">✅ Mark Backup Done</button>
+            </div>`;
+            checkBackupReminder();
+        }
+
+        async function exportFullBackup() {
+            const data = {
+                students: await dbGetAll('students'),
+                feeStructure: await dbGetAll('feeStructure'),
+                feePayments: await dbGetAll('feePayments'),
+                attendance: await dbGetAll('attendance'),
+                results: await dbGetAll('results'),
+                books: await dbGetAll('books'),
+                bookIssues: await dbGetAll('bookIssues'),
+                settings: await dbGetAll('settings'),
+                exportDate: new Date().toISOString(),
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SchoolMS_Backup_${todayDate()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            localStorage.setItem('sms_lastBackup', todayDate());
+            document.getElementById('lastBackupDate').textContent = todayDate();
+            showToast('Backup downloaded!');
+        }
+
+        function restoreBackup() {
+            const fileInput = document.getElementById('backupFileInput');
+            const file = fileInput?.files?.[0];
+            if (!file) { showToast('Select a backup file first', 'warning'); return; }
+            if (!confirm(
+                    '⚠️ This will DELETE all current data and replace it with the backup. Are you sure?')) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const stores = ['students', 'feeStructure', 'feePayments', 'attendance', 'results', 'books',
+                        'bookIssues', 'settings'
+                    ];
+                    for (const store of stores) {
+                        const tx = db.transaction(store, 'readwrite');
+                        const objStore = tx.objectStore(store);
+                        await new Promise(res => { const r = objStore.clear();
+                            r.onsuccess = res; });
+                        if (data[store]) {
+                            for (const item of data[store]) {
+                                await dbPut(store, item);
+                            }
+                        }
+                    }
+                    localStorage.setItem('sms_lastBackup', todayDate());
+                    showToast('Backup restored successfully! Reloading...');
+                    setTimeout(() => location.reload(), 1500);
+                } catch (err) {
+                    showToast('Invalid backup file: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function markBackupDone() {
+            localStorage.setItem('sms_lastBackup', todayDate());
+            document.getElementById('lastBackupDate').textContent = todayDate();
+            showToast('Backup date updated!');
+        }
+
+        function checkBackupReminder() {
+            const lastBackup = localStorage.getItem('sms_lastBackup');
+            if (!lastBackup) {
+                setTimeout(() => showToast('💡 Reminder: Please backup your data! Go to 💾 Data Backup.',
+                    'warning'), 3000);
+                return;
+            }
+            const daysSince = Math.floor((new Date() - new Date(lastBackup)) / (1000 * 60 * 60 * 24));
+            if (daysSince >= 7) {
+                setTimeout(() => showToast('⚠️ It\'s been ' + daysSince +
+                    ' days since your last backup. Please backup now!', 'warning'), 3000);
+            }
+        }
+
+        // --- EXCEL EXPORT ---
+        async function exportToExcel(type) {
+            let data = [];
+            let filename = 'export.xlsx';
+            switch (type) {
+                case 'students':
+                    data = await dbGetAll('students');
+                    filename = `Student_List_${todayDate()}.xlsx`;
+                    break;
+                case 'fees':
+                    data = await dbGetAll('feePayments');
+                    filename = `Fee_Report_${todayDate()}.xlsx`;
+                    break;
+                case 'attendance':
+                    data = await dbGetAll('attendance');
+                    filename = `Attendance_${todayDate()}.xlsx`;
+                    break;
+                case 'results':
+                    data = await dbGetAll('results');
+                    filename = `Results_${todayDate()}.xlsx`;
+                    break;
+                case 'library':
+                    data = await dbGetAll('books');
+                    filename = `Library_${todayDate()}.xlsx`;
+                    break;
+            }
+            if (data.length === 0) { showToast('No data to export', 'warning'); return; }
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+            XLSX.writeFile(wb, filename);
+            showToast(`Exported: ${filename}`);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        async function init() {
+            try {
+                await openDB();
+                await initSampleData();
+                const schoolName = await getSetting('schoolName', 'The Future Academy');
+                document.getElementById('sidebarSchoolName').textContent = schoolName;
+                // Restore API key from localStorage
+                const savedKey = localStorage.getItem('sms_geminiApiKey') || '';
+                if (savedKey) {
+                    await setSetting('geminiApiKey', savedKey);
+                }
+                await navigateTo('dashboard');
+                checkBackupReminder();
+                console.log('✅ School Management System initialized successfully');
+            } catch (err) {
+                console.error('Init error:', err);
+                document.getElementById('pageContent').innerHTML =
+                    `<div class="card"><p style="color:#ef4444;">Error initializing: ${err.message}. Please refresh the page.</p></div>`;
+            }
+        }
+
+        // Start the application
+        init();
+
+        // Global function exposure
+        window.navigateTo = navigateTo;
+        window.toggleSidebar = toggleSidebar;
+        window.closeModal = closeModal;
+        window.filterAdmissions = filterAdmissions;
+        window.editStudent = editStudent;
+        window.deleteStudent = deleteStudent;
+        window.printAdmissionSlip = printAdmissionSlip;
+        window.openAddStudentModal = openAddStudentModal;
+        window.openFeeSetupModal = openFeeSetupModal;
+        window.openCollectFeeModal = openCollectFeeModal;
+        window.markFeePaid = markFeePaid;
+        window.printFeeReceipt = printFeeReceipt;
+        window.generateAIReminder = generateAIReminder;
+        window.loadAttendanceForDate = loadAttendanceForDate;
+        window.markAttendance = markAttendance;
+        window.markAllPresent = markAllPresent;
+        window.generateAIAttendanceReport = generateAIAttendanceReport;
+        window.openMarksEntry = openMarksEntry;
+        window.printResultCard = printResultCard;
+        window.openAddBookModal = openAddBookModal;
+        window.editBook = editBook;
+        window.deleteBook = deleteBook;
+        window.openIssueBookModal = openIssueBookModal;
+        window.returnBook = returnBook;
+        window.filterLibraryBooks = filterLibraryBooks;
+        window.sendChatMessage = sendChatMessage;
+        window.saveAllSettings = saveAllSettings;
+        window.saveFeeStructureSettings = saveFeeStructureSettings;
+        window.loadFeeStructureSettings = loadFeeStructureSettings;
+        window.exportFullBackup = exportFullBackup;
+        window.restoreBackup = restoreBackup;
+        window.markBackupDone = markBackupDone;
+        window.exportToExcel = exportToExcel;
+        window.renderFeeTable = renderFeeTable;
+    </script>
+</body>
+</html>
